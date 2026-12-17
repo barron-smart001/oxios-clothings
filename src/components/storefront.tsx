@@ -5,8 +5,8 @@ import Link from 'next/link'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { getSupabaseBrowserClient } from '@/lib/supabase/browser'
 
-type Garment = 'dress' | 'shirt' | 'trousers' | 'blazer' | 'native' | 'polo' | 'set'
 type Scene = 'blue' | 'mist' | 'slate' | 'gold' | 'aqua'
+type ProductCategory = 'Jeans' | 'Polos' | 'Hoodies' | 'Bags' | 'Shoes'
 
 const productPhotos = {
   jeans: 'https://images.unsplash.com/photo-1746591847545-33d872de8411',
@@ -21,7 +21,7 @@ type Product = {
   name: string
   description: string
   price: number
-  category: string
+  category: ProductCategory
   scene: Scene
   imageUrl: string
 }
@@ -30,6 +30,7 @@ type BagItem = {
   id: string
   productId: string
   size: string
+  quantity: number
 }
 
 const newArrivals: Product[] = [
@@ -83,7 +84,7 @@ const newArrivals: Product[] = [
 const bestSellers = newArrivals
 
 const categories: {
-  title: string
+  title: ProductCategory
   count: string
   scene: Scene
   imageUrl: string
@@ -96,6 +97,12 @@ const categories: {
 ]
 
 const sizeOptions = ['S', 'M', 'L', 'XL', 'XXL']
+
+function getProductSizes(product: Product) {
+  if (product.category === 'Bags') return ['One size']
+  if (product.category === 'Shoes') return ['39', '40', '41', '42', '43', '44', '45']
+  return sizeOptions
+}
 
 const unsplashImageLoader: ImageLoader = ({ src, width, quality }) => {
   const imageUrl = new URL(src)
@@ -159,114 +166,10 @@ function Icon({
   return <svg {...common}><path d="M5 12h14M13 6l6 6-6 6" /></svg>
 }
 
-function GarmentArt({
-  garment,
-  colour,
-  label,
-}: {
-  garment: Garment
-  colour: string
-  label: string
-}) {
-  return (
-    <svg
-      className="garment-art"
-      viewBox="0 0 400 360"
-      role="img"
-      aria-label={label}
-      focusable="false"
-    >
-      <ellipse cx="200" cy="316" rx="91" ry="11" fill="#263741" opacity=".12" />
-      <path d="M200 37c0-11 13-13 13-23 0-5-4-8-9-8" fill="none" stroke="#293b43" strokeWidth="4" strokeLinecap="round" />
-      <path d="m200 42-91 46 91 22 91-22-91-46Z" fill="none" stroke="#293b43" strokeWidth="4" strokeLinejoin="round" />
-      {garment === 'dress' && (
-        <g>
-          <path d="m153 92 32 17 15-8 15 8 32-17 26 25-18 50h-110l-18-50 26-25Z" fill={colour} stroke="#253741" strokeOpacity=".22" strokeWidth="2" />
-          <path d="M155 167h90l48 137c-60 24-126 24-186 0l48-137Z" fill={colour} stroke="#253741" strokeOpacity=".22" strokeWidth="2" />
-          <path d="M200 170v119M175 168l-21 118m71-118 21 118" fill="none" stroke="#fff" strokeOpacity=".28" strokeWidth="2" />
-          <path d="M177 111 200 137l23-26" fill="none" stroke="#fff" strokeOpacity=".65" strokeWidth="3" />
-        </g>
-      )}
-      {garment === 'shirt' && (
-        <g>
-          <path d="m157 90 43 18 43-18 33 26-22 38-18-11 18 145H146l18-145-18 11-22-38 33-26Z" fill={colour} stroke="#253741" strokeOpacity=".28" strokeWidth="2" />
-          <path d="m177 97 23 25 23-25-10 48h-26l-10-48Zm23 48v143" fill="none" stroke="#34464e" strokeOpacity=".58" strokeWidth="2.5" />
-          <path d="m151 151 16-8m82 8-16-8" fill="none" stroke="#34464e" strokeOpacity=".45" strokeWidth="2" />
-        </g>
-      )}
-      {garment === 'trousers' && (
-        <g>
-          <path d="M147 88h106l-5 78 30 134h-62l-16-112-17 112h-62l30-134-4-78Z" fill={colour} stroke="#253741" strokeOpacity=".24" strokeWidth="2" />
-          <path d="M147 111h106M200 112v72m-36-16h72" fill="none" stroke="#fff" strokeOpacity=".34" strokeWidth="3" />
-          <path d="M178 108v16m44-16v16" stroke="#fff" strokeOpacity=".55" strokeWidth="2" />
-        </g>
-      )}
-      {garment === 'blazer' && (
-        <g>
-          <path d="m155 87 45 20 45-20 37 31-28 43-19-14 16 135H149l16-135-19 14-28-43 37-31Z" fill={colour} stroke="#253741" strokeOpacity=".24" strokeWidth="2" />
-          <path d="m179 97 21 21 21-21-9 52h-24l-9-52Zm21 52v133m-35-99 14 8m56-8-14 8" fill="none" stroke="#fff" strokeOpacity=".62" strokeWidth="2.5" />
-          <circle cx="208" cy="181" r="2.6" fill="#f3d54e" />
-          <circle cx="208" cy="202" r="2.6" fill="#f3d54e" />
-        </g>
-      )}
-      {garment === 'native' && (
-        <g>
-          <path d="m156 88 44 20 44-20 34 29-20 42-17-12 15 126H144l15-126-17 12-20-42 34-29Z" fill={colour} stroke="#253741" strokeOpacity=".24" strokeWidth="2" />
-          <path d="m180 98 20 24 20-24-11 45h-18l-11-45Zm20 45v129m-34-102 16 8m52-8-16 8" fill="none" stroke="#243842" strokeOpacity=".52" strokeWidth="2.5" />
-          <path d="M169 166h62" stroke="#e8c94e" strokeWidth="4" />
-        </g>
-      )}
-      {garment === 'polo' && (
-        <g>
-          <path d="m158 89 42 17 42-17 37 30-22 41-20-14 16 120H147l16-120-20 14-22-41 37-30Z" fill={colour} stroke="#253741" strokeOpacity=".24" strokeWidth="2" />
-          <path d="m180 96 20 26 20-26-10 39h-20l-10-39Zm20 39v126m-35-93 14 7m56-7-14 7" fill="none" stroke="#fff" strokeOpacity=".55" strokeWidth="2.5" />
-          <circle cx="207" cy="149" r="2" fill="#f3d54e" />
-          <circle cx="207" cy="162" r="2" fill="#f3d54e" />
-        </g>
-      )}
-      {garment === 'set' && (
-        <g>
-          <path d="m153 87 38 16 9-5 9 5 38-16 26 27-21 37-17-12 14 84h-97l14-84-17 12-21-37 25-27Z" fill={colour} stroke="#253741" strokeOpacity=".24" strokeWidth="2" />
-          <path d="m147 224h106l-6 42 17 42h-55l-10-34-10 34h-55l19-42-6-42Z" fill={colour} stroke="#253741" strokeOpacity=".24" strokeWidth="2" />
-          <path d="m180 96 20 24 20-24-9 42h-22l-9-42Zm20 42v74m-39-58 15 7m63-7-15 7" fill="none" stroke="#fff" strokeOpacity=".58" strokeWidth="2.5" />
-        </g>
-      )}
-    </svg>
-  )
-}
-
 function HeroArtwork() {
   return (
     <div className="hero-artwork" aria-label="A look at the new Princes Luxury collection">
       <ProductImage src={productPhotos.jeans} alt="Baggy denim from the Princes Luxury collection" sizes="(max-width: 760px) 100vw, 60vw" />
-      <svg className="hero-rack-art" viewBox="0 0 1100 550" role="img" aria-labelledby="hero-art-title">
-        <title id="hero-art-title">A collection of tailored pieces on a rail</title>
-        <defs>
-          <linearGradient id="hero-blue" x1="0" x2="1" y1="0" y2="1">
-            <stop offset="0" stopColor="#15abd0" />
-            <stop offset="1" stopColor="#1c83b4" />
-          </linearGradient>
-          <linearGradient id="hero-floor" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0" stopColor="#15252d" stopOpacity="0" />
-            <stop offset="1" stopColor="#15252d" stopOpacity=".4" />
-          </linearGradient>
-        </defs>
-        <rect width="1100" height="550" fill="url(#hero-blue)" />
-        <circle cx="893" cy="91" r="174" fill="#31b9d5" opacity=".52" />
-        <path d="M80 443h940" stroke="#19343f" strokeWidth="10" />
-        <path d="M180 443V115m738 328V115m-738 0h738" fill="none" stroke="#1b303a" strokeWidth="9" />
-        <path d="m550 87 0-24c0-14 22-16 22-30 0-8-7-13-15-13" fill="none" stroke="#1b303a" strokeWidth="6" strokeLinecap="round" />
-        <path d="m550 96-85 39 85 25 85-25-85-39Z" fill="none" stroke="#1b303a" strokeWidth="5" />
-        <path d="M265 109v-16c0-12 20-14 20-27 0-7-5-11-13-11" fill="none" stroke="#1b303a" strokeWidth="6" strokeLinecap="round" />
-        <path d="m265 120-89 42 89 24 89-24-89-42Z" fill="none" stroke="#1b303a" strokeWidth="5" />
-        <path d="M826 109V93c0-12 20-14 20-27 0-7-5-11-13-11" fill="none" stroke="#1b303a" strokeWidth="6" strokeLinecap="round" />
-        <path d="m826 120-89 42 89 24 89-24-89-42Z" fill="none" stroke="#1b303a" strokeWidth="5" />
-        <path d="m215 177 50 21 50-21 33 32-26 46-21-15 25 188H154l25-188-21 15-26-46 33-32Z" fill="#fffdf5" />
-        <path d="m519 172 31 16 0-6 0 6 31-16 29 23-23 49-18-13 37 184H464l37-184-18 13-23-49 29-23Z" fill="#f4d24c" />
-        <path d="m790 177 36 17 36-17 31 28-23 41-20-14 27 182H775l27-182-20 14-23-41 31-28Z" fill="#202c32" />
-        <path d="m266 257-23 158m46-158 23 158m238-170 0 170m-28-171-19 171m47-171 19 171m257-170-23 170m47-170 23 170" fill="none" stroke="#75858b" strokeOpacity=".48" strokeWidth="4" />
-        <rect y="380" width="1100" height="170" fill="url(#hero-floor)" />
-      </svg>
       <div className="hero-tag hero-tag-one">
         <span className="hero-tag-swatch"><ProductImage src={productPhotos.hoodie} alt="" sizes="28px" /></span>
         <span><strong>Everyday fleece hoodie</strong><small>{priceLabel(52000)}</small></span>
@@ -286,6 +189,7 @@ function ProductCard({
   active,
   selectedSize,
   onChoose,
+  onView,
   onSizeChange,
   onAdd,
 }: {
@@ -293,15 +197,10 @@ function ProductCard({
   active: boolean
   selectedSize: string
   onChoose: () => void
+  onView: () => void
   onSizeChange: (size: string) => void
   onAdd: () => void
 }) {
-  const availableSizes = product.category === 'Bags'
-    ? ['One size']
-    : product.category === 'Shoes'
-      ? ['39', '40', '41', '42', '43', '44', '45']
-      : sizeOptions
-
   return (
     <article className="product-card">
       <div className={`product-art-frame scene-${product.scene}`}>
@@ -311,6 +210,9 @@ function ProductCard({
           alt={`${product.name} — sample product photo`}
           sizes="(max-width: 640px) 50vw, (max-width: 900px) 50vw, 25vw"
         />
+        <button className="product-view-button" type="button" onClick={onView}>
+          View details
+        </button>
       </div>
       <div className="product-details">
         <div className="product-copy">
@@ -319,11 +221,6 @@ function ProductCard({
         </div>
         <strong className="product-price">{priceLabel(product.price)}</strong>
       </div>
-      <div className="product-swatches" aria-label="Available colours">
-        <span className="swatch swatch-blue" />
-        <span className="swatch swatch-gold" />
-        <span className="swatch swatch-dark" />
-      </div>
       <button className="size-trigger" type="button" aria-expanded={active} onClick={onChoose}>
         {active ? 'Close size options' : 'Choose size'}
       </button>
@@ -331,7 +228,7 @@ function ProductCard({
         <div className="size-picker">
           <p>Select your size</p>
           <div className="size-options">
-            {availableSizes.map((size) => (
+            {getProductSizes(product).map((size) => (
               <button
                 className={selectedSize === size ? 'size-option is-selected' : 'size-option'}
                 key={size}
@@ -399,6 +296,7 @@ export default function Storefront() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [cartOpen, setCartOpen] = useState(false)
+  const [selectedProductId, setSelectedProductId] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
   const [activeProduct, setActiveProduct] = useState<string | null>(null)
   const [selectedSizes, setSelectedSizes] = useState<Record<string, string>>({})
@@ -428,6 +326,9 @@ export default function Storefront() {
     if (!query) return []
     return allProducts.filter((product) => product.name.toLocaleLowerCase().includes(query))
   }, [allProducts, searchQuery])
+  const selectedProduct = selectedProductId
+    ? allProducts.find((product) => product.id === selectedProductId)
+    : undefined
 
   useEffect(() => {
     const supabase = getSupabaseBrowserClient()
@@ -476,9 +377,26 @@ export default function Storefront() {
   function addToBag(product: Product) {
     const size = selectedSizes[product.id]
     if (!size) return
-    setBagItems((items) => [...items, { id: crypto.randomUUID(), productId: product.id, size }])
+    setBagItems((items) => {
+      const existing = items.find((item) => item.productId === product.id && item.size === size)
+      if (existing) {
+        return items.map((item) => item.id === existing.id
+          ? { ...item, quantity: item.quantity + 1 }
+          : item)
+      }
+      return [...items, { id: crypto.randomUUID(), productId: product.id, size, quantity: 1 }]
+    })
     setActiveProduct(null)
+    setSelectedProductId(null)
     setCartOpen(true)
+  }
+
+  function changeBagQuantity(itemId: string, change: number) {
+    setBagItems((items) => items.flatMap((item) => {
+      if (item.id !== itemId) return [item]
+      const quantity = item.quantity + change
+      return quantity > 0 ? [{ ...item, quantity }] : []
+    }))
   }
 
   function findProduct(productId: string) {
@@ -496,14 +414,31 @@ export default function Storefront() {
 
   const bagTotal = bagItems.reduce((total, item) => {
     const product = findProduct(item.productId)
-    return total + (product?.price ?? 0)
+    return total + (product?.price ?? 0) * item.quantity
   }, 0)
+  const bagCount = bagItems.reduce((total, item) => total + item.quantity, 0)
+  const whatsappNumber = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '').replace(/\D/g, '')
+  const orderMessage = [
+    'Hello Princes Luxury! I would like to place this order:',
+    '',
+    ...bagItems.map((item) => {
+      const product = findProduct(item.productId)
+      return product
+        ? `${product.name} — Size ${item.size} × ${item.quantity} — ${priceLabel(product.price * item.quantity)}`
+        : ''
+    }).filter(Boolean),
+    '',
+    `Total: ${priceLabel(bagTotal)}`,
+    '',
+    'Please confirm availability and delivery or pickup details.',
+  ].join('\n')
+  const whatsappCheckoutUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(orderMessage)}`
 
   return (
     <main id="top">
       <div className="dark-opening">
         <StoreHeader
-          bagCount={bagItems.length}
+          bagCount={bagCount}
           menuOpen={menuOpen}
           searchOpen={searchOpen}
           onMenuToggle={() => setMenuOpen((open) => !open)}
@@ -539,7 +474,7 @@ export default function Storefront() {
                   <a key={product.id} href="#new-arrivals" onClick={() => setSearchOpen(false)}>
                     <span>{product.name}</span><strong>{priceLabel(product.price)}</strong>
                   </a>
-                )) : <p>No styles found. Try “dress”, “shirt” or “trousers”.</p>}
+                )) : <p>No styles found. Try “jeans”, “polo”, “hoodie”, “bag” or “shoes”.</p>}
               </div>
             )}
           </form>
@@ -629,6 +564,7 @@ export default function Storefront() {
                 active={activeProduct === product.id}
                 selectedSize={selectedSizes[product.id] ?? ''}
                 onChoose={() => setActiveProduct((current) => current === product.id ? null : product.id)}
+                onView={() => setSelectedProductId(product.id)}
                 onSizeChange={(size) => setSelectedSizes((sizes) => ({ ...sizes, [product.id]: size }))}
                 onAdd={() => addToBag(product)}
               />
@@ -645,7 +581,10 @@ export default function Storefront() {
           </div>
           <div className="best-seller-list">
             {bestSellerProducts.map((product, index) => (
-              <a className="best-seller-row" href="#new-arrivals" key={product.id}>
+              <a className="best-seller-row" href="#new-arrivals" key={product.id} onClick={(event) => {
+                event.preventDefault()
+                setSelectedProductId(product.id)
+              }}>
                 <span className={`best-seller-art scene-${product.scene}`}>
                   <ProductImage src={product.imageUrl} alt="" sizes="70px" />
                 </span>
@@ -737,7 +676,7 @@ export default function Storefront() {
               <p>Everyday jeans, polos, hoodies, bags and shoes.<br />Shop online or come and try them on.</p>
             </div>
             <div className="footer-column"><h3>Shop</h3><a href="#new-arrivals">New arrivals</a>{categories.map((category) => <a href="#categories" key={category.title}>{category.title}</a>)}</div>
-            <div className="footer-column"><h3>Boutique</h3><a href="#boutique">About us</a><a href="#contact">Contact us</a><a href="#top">Your cart ({bagItems.length})</a><Link href="/admin">Admin dashboard</Link></div>
+            <div className="footer-column"><h3>Boutique</h3><a href="#boutique">About us</a><a href="#contact">Contact us</a><a href="#top">Your cart ({bagCount})</a><Link href="/admin">Admin dashboard</Link></div>
             <div className="footer-column footer-ordering"><h3>Ordering</h3><p>Pick up in store or request delivery. Stock, fees and payment are confirmed on WhatsApp.</p><a href="#boutique">How it works <Icon name="arrow" size={14} /></a></div>
           </div>
           <div className="footer-bottom">
@@ -747,12 +686,67 @@ export default function Storefront() {
         </div>
       </footer>
 
+      {selectedProduct && (
+        <div className="product-detail-layer">
+          <button
+            className="product-detail-backdrop"
+            type="button"
+            aria-label="Close product details"
+            onClick={() => setSelectedProductId(null)}
+          />
+          <section className="product-detail-panel" role="dialog" aria-modal="true" aria-labelledby="product-detail-title">
+            <button
+              className="icon-button product-detail-close"
+              type="button"
+              aria-label="Close product details"
+              onClick={() => setSelectedProductId(null)}
+            >
+              <Icon name="close" />
+            </button>
+            <div className={`product-detail-image scene-${selectedProduct.scene}`}>
+              <ProductImage
+                src={selectedProduct.imageUrl}
+                alt={selectedProduct.name}
+                sizes="(max-width: 700px) 100vw, 50vw"
+              />
+            </div>
+            <div className="product-detail-copy">
+              <p className="eyebrow">{selectedProduct.category}</p>
+              <h2 id="product-detail-title">{selectedProduct.name}</h2>
+              <strong className="product-detail-price">{priceLabel(selectedProduct.price)}</strong>
+              <p>{selectedProduct.description}. Choose your size to add it to your bag.</p>
+              <div className="size-options" aria-label="Choose a size">
+                {getProductSizes(selectedProduct).map((size) => (
+                  <button
+                    className={selectedSizes[selectedProduct.id] === size ? 'size-option is-selected' : 'size-option'}
+                    key={size}
+                    type="button"
+                    aria-pressed={selectedSizes[selectedProduct.id] === size}
+                    onClick={() => setSelectedSizes((sizes) => ({ ...sizes, [selectedProduct.id]: size }))}
+                  >
+                    {size}
+                  </button>
+                ))}
+              </div>
+              <button
+                className="add-to-bag product-detail-add"
+                type="button"
+                disabled={!selectedSizes[selectedProduct.id]}
+                onClick={() => addToBag(selectedProduct)}
+              >
+                {selectedSizes[selectedProduct.id] ? 'Add to bag' : 'Choose a size'}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
+
       {cartOpen && (
         <div className="cart-layer">
           <button className="cart-backdrop" type="button" aria-label="Close shopping bag" onClick={() => setCartOpen(false)} />
           <aside className="cart-panel" role="dialog" aria-modal="true" aria-labelledby="cart-title">
             <div className="cart-heading">
-              <div><p className="eyebrow">Your selection</p><h2 id="cart-title">Shopping bag <span>({bagItems.length})</span></h2></div>
+              <div><p className="eyebrow">Your selection</p><h2 id="cart-title">Shopping bag <span>({bagCount})</span></h2></div>
               <button className="icon-button cart-close" type="button" aria-label="Close shopping bag" onClick={() => setCartOpen(false)}><Icon name="close" /></button>
             </div>
             {bagItems.length ? (
@@ -766,15 +760,29 @@ export default function Storefront() {
                         <span className={`cart-item-art scene-${product.scene}`}>
                           <ProductImage src={product.imageUrl} alt="" sizes="70px" />
                         </span>
-                        <div><strong>{product.name}</strong><small>Size {item.size}</small><strong>{priceLabel(product.price)}</strong></div>
+                        <div className="cart-item-details">
+                          <strong>{product.name}</strong>
+                          <small>Size {item.size}</small>
+                          <strong>{priceLabel(product.price * item.quantity)}</strong>
+                          <div className="cart-quantity" aria-label={`Quantity for ${product.name}`}>
+                            <button type="button" aria-label={`Remove one ${product.name}`} onClick={() => changeBagQuantity(item.id, -1)}>−</button>
+                            <span>{item.quantity}</span>
+                            <button type="button" aria-label={`Add one ${product.name}`} onClick={() => changeBagQuantity(item.id, 1)}>+</button>
+                          </div>
+                        </div>
                         <button type="button" className="remove-item" onClick={() => setBagItems((items) => items.filter((bagItem) => bagItem.id !== item.id))}>Remove</button>
                       </div>
                     )
                   })}
                 </div>
                 <div className="cart-total"><span>Subtotal</span><strong>{priceLabel(bagTotal)}</strong></div>
-                <p className="cart-note">Delivery and payment are confirmed with the boutique.</p>
-                <a className="button button-gold cart-contact" href="#contact" onClick={() => setCartOpen(false)}>Continue to contact us <Icon name="arrow" size={16} /></a>
+                <p className="cart-note">
+                  Delivery and payment are confirmed with the boutique.
+                  {!whatsappNumber && ' WhatsApp will open your order so you can choose a conversation.'}
+                </p>
+                <a className="button button-gold cart-contact" href={whatsappCheckoutUrl} target="_blank" rel="noreferrer" onClick={() => setCartOpen(false)}>
+                  Checkout on WhatsApp <Icon name="arrow" size={16} />
+                </a>
               </>
             ) : (
               <div className="empty-cart"><span className="empty-bag-icon"><Icon name="bag" size={28} /></span><h3>Your bag is taking a breather.</h3><p>Choose a size on a new arrival to add a piece here.</p><a className="button button-dark" href="#new-arrivals" onClick={() => setCartOpen(false)}>Explore new arrivals <Icon name="arrow" size={16} /></a></div>

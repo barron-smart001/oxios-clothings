@@ -46,3 +46,9 @@ The storefront includes a private admin dashboard at `/admin`. Product prices ar
 5. Visit `/admin` to sign in and edit prices. Changes are shared with the storefront using Supabase Realtime. If Realtime is not enabled for `public.products`, enable it in the Supabase dashboard.
 
 Until Supabase credentials are configured, the shop shows its sample prices and the admin dashboard displays a setup notice. No admin credentials or service-role key are stored in this repository.
+
+## Shopping bag and WhatsApp checkout
+
+Shoppers can open product details, choose a size, add multiple products to the bag, and adjust item quantities before checkout. The WhatsApp checkout opens a prefilled order containing each product, selected size, quantity, and the total.
+
+Set `NEXT_PUBLIC_WHATSAPP_NUMBER` in `.env.local` to the boutique's WhatsApp number in international format using digits only (for example, `2348012345678`, without `+`, spaces, or punctuation). If it is unset, WhatsApp opens the prefilled order and the shopper can choose a conversation.
